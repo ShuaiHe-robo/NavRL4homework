@@ -31,7 +31,7 @@ viewer:
   resolution: [960, 720]
 
 wandb:
-  project: NavRL
+  project: NavRL4homework
   name: navigation_training
   entity: CERLAB-UAV-RL-Navigation
   mode: offline # online
