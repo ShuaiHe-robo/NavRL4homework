@@ -24,24 +24,25 @@ def main(cfg):
     sim_app = SimulationApp({"headless": cfg.headless, "anti_aliasing": 1})
 
     # Use Wandb to monitor training
-    # Only pass entity if it's a non-empty, non-numeric string (WandB SDK rejects purely numeric entity names)
-    _entity = cfg.wandb.entity
-    if _entity is not None and str(_entity).strip().isdigit():
-        _entity = None
-
-    _wandb_kwargs = dict(
-        project=cfg.wandb.project,
-        name=f"{cfg.wandb.name}/{datetime.datetime.now().strftime('%m-%d_%H-%M')}",
-        config=cfg,
-        mode=cfg.wandb.mode,
-    )
-    if _entity:
-        _wandb_kwargs["entity"] = _entity
-
     if (cfg.wandb.run_id is None):
-        run = wandb.init(**_wandb_kwargs, id=wandb.util.generate_id())
+        run = wandb.init(
+            project=cfg.wandb.project,
+            name=f"{cfg.wandb.name}/{datetime.datetime.now().strftime('%m-%d_%H-%M')}",
+            entity=cfg.wandb.entity,
+            config=cfg,
+            mode=cfg.wandb.mode,
+            id=wandb.util.generate_id(),
+        )
     else:
-        run = wandb.init(**_wandb_kwargs, id=cfg.wandb.run_id, resume="must")
+        run = wandb.init(
+            project=cfg.wandb.project,
+            name=f"{cfg.wandb.name}/{datetime.datetime.now().strftime('%m-%d_%H-%M')}",
+            entity=cfg.wandb.entity,
+            config=cfg,
+            mode=cfg.wandb.mode,
+            id=cfg.wandb.run_id,
+            resume="must"
+        )
 
     # Navigation Training Environment
     from env import NavigationEnv

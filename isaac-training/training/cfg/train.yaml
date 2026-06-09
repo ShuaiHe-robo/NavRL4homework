@@ -33,6 +33,6 @@ viewer:
 wandb:
   project: NavRL4homework
   name: navigation_training
-  entity: # 留空则自动使用 API Key 对应的账号；或填写 WandB 个人主页 URL 中的 username
-  mode: online
+  entity: CERLAB-UAV-RL-Navigation
+  mode: offline # online
   run_id: #kw9xf9k9
