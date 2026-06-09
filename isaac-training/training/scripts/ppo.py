@@ -99,8 +99,13 @@ class PPO(TensorDictModuleBase):
         # tensordict: (num_env, num_frames, dim), batchsize = num_env * num_frames
         next_tensordict = tensordict["next"]
         with torch.no_grad():
-            next_tensordict = torch.vmap(self.feature_extractor)(next_tensordict) # calculate features for next state value calculation
-            next_values = self.critic(next_tensordict)["state_value"]
+            # Flatten (num_envs, T) → (num_envs*T,) so MultiheadAttention can use its
+            # native batched path.  torch.vmap has no batching rule for
+            # scaled_dot_product_attention and falls back to a slow loop.
+            _next_batch_size = next_tensordict.batch_size          # (num_envs, T)
+            flat_next = next_tensordict.reshape(-1)                 # (num_envs*T,)
+            self.feature_extractor(flat_next)
+            next_values = self.critic(flat_next)["state_value"].reshape(*_next_batch_size, 1)
         rewards = tensordict["next", "agents", "reward"] # Reward obtained by state transition
         dones = tensordict["next", "terminated"] # Whether the next states are terminal states
 
