@@ -167,15 +167,21 @@ class StateTokenizer(nn.Module):
 
 class LidarAttentionEncoder(nn.Module):
     """
-    TNavRL-style cross-modal attention encoder.
+    TNavRL-style cross-modal attention encoder with bypass state connection.
 
     Processing pipeline:
-      1. LidarTokenizer:    LiDAR (N,1,H,W) → visual tokens (N, num_visual_tokens, D)
-      2. StateTokenizer:    state (N, state_dim) → state token (N, 1, D)
-      3. Prepend state token: [state_token | visual_tokens] → (N, 1+num_visual_tokens, D)
+      1. LidarTokenizer: LiDAR (N,1,H,W) → visual tokens (N, num_visual_tokens, D)
+      2. StateMLP (3-layer): state (N, state_dim) → state_encoded (N, D)
+      3. Prepend state token: [state_encoded.unsqueeze(1) | visual_tokens] → (N, 1+num_visual_tokens, D)
       4. Add learnable positional embeddings.
       5. TransformerEncoder (multi-head self-attention).
-      6. Return the state-token slot (index 0) as the fused feature (N, D).
+      6. Return (out[:, 0], state_encoded):
+           - out[:, 0]     (N, D): Transformer-fused state token (LiDAR-aware)
+           - state_encoded (N, D): raw MLP encoding, bypass for direct concat
+
+    The two outputs are concatenated alongside dynamic obstacle features in the
+    feature extractor, giving the Actor/Critic both the attended and the direct
+    state representations.
 
     Default num_visual_tokens=18 matches a 36×4 LiDAR after the 3-layer backbone
     (spatial output 9×2).
@@ -190,7 +196,7 @@ class LidarAttentionEncoder(nn.Module):
     ) -> None:
         super().__init__()
         self.lidar_tokenizer = LidarTokenizer(embed_dim)
-        self.state_tokenizer = StateTokenizer(embed_dim)
+        self.state_mlp = make_mlp([embed_dim, embed_dim, embed_dim])
         self.pos_embed = nn.Parameter(torch.zeros(1, num_visual_tokens + 1, embed_dim))
         nn.init.trunc_normal_(self.pos_embed, std=0.02)
         encoder_layer = nn.TransformerEncoderLayer(
@@ -203,13 +209,14 @@ class LidarAttentionEncoder(nn.Module):
         )
         self.transformer = nn.TransformerEncoder(encoder_layer, num_layers=num_layers)
 
-    def forward(self, lidar: torch.Tensor, state: torch.Tensor) -> torch.Tensor:
-        visual_tokens = self.lidar_tokenizer(lidar)                     # (N, num_visual_tokens, D)
-        state_token = self.state_tokenizer(state)                       # (N, 1, D)
-        tokens = torch.cat([state_token, visual_tokens], dim=1)         # (N, 1+num_visual_tokens, D)
+    def forward(self, lidar: torch.Tensor, state: torch.Tensor):
+        visual_tokens = self.lidar_tokenizer(lidar)                      # (N, num_visual_tokens, D)
+        state_encoded = self.state_mlp(state)                            # (N, D)
+        state_token = state_encoded.unsqueeze(1)                         # (N, 1, D)
+        tokens = torch.cat([state_token, visual_tokens], dim=1)          # (N, 1+num_visual_tokens, D)
         tokens = tokens + self.pos_embed
-        out = self.transformer(tokens)                                  # (N, 1+num_visual_tokens, D)
-        return out[:, 0]                                                # (N, D) – fused state token
+        out = self.transformer(tokens)                                   # (N, 1+num_visual_tokens, D)
+        return out[:, 0], state_encoded                                  # (N, D), (N, D)
 
 
 class GAE(nn.Module):
