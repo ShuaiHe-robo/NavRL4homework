@@ -40,7 +40,7 @@ class PPO(TensorDictModuleBase):
                 ["_attn_feature"],
             ),
             TensorDictModule(dynamic_obstacle_network, [("agents", "observation", "dynamic_obstacle")], ["_dynamic_obstacle_feature"]),
-            CatTensors(["_attn_feature", "_dynamic_obstacle_feature"], "_feature", del_keys=False),
+            CatTensors(["_attn_feature", "_dynamic_obstacle_feature"], "_feature", del_keys=True),
             TensorDictModule(make_mlp([256, 256]), ["_feature"], ["_feature"]),
         ).to(self.device)
 
@@ -88,6 +88,12 @@ class PPO(TensorDictModuleBase):
         self.feature_extractor(tensordict)
         self.actor(tensordict)
         self.critic(tensordict)
+
+        # Remove intermediate tensors so they are not stored in the rollout buffer.
+        # _feature, alpha, beta are recomputed in _update; only action_normalized,
+        # sample_log_prob, and state_value need to persist across steps.
+        for key in ["_feature", "alpha", "beta"]:
+            tensordict.del_(key)
 
         # Cooridnate change: transform local to world
         actions = (2 * tensordict["agents", "action_normalized"] * self.cfg.actor.action_limit) - self.cfg.actor.action_limit

@@ -12,12 +12,12 @@ _**User**_
 
 ---
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <think><details><summary>Thought Process</summary>
 Let me read the current env.py file to understand the existing network structure before planning the attention mechanism addition.</details></think>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="read" data-tool-name="read_file_v2">
 <details><summary>Tool use: **read_file_v2** • Read file: /home/ubuntu20/Nav4homework/NavRL4homework/isaac-training/training/scripts/env.py</summary>
@@ -30,16 +30,16 @@ _**Agent (claude-sonnet-4-6)**_
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <think><details><summary>Thought Process</summary>
 Now I need to understand the network structure. Let me look for the neural network model files in the project.</details></think>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 现在让我探索项目中的网络结构相关文件。
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="unknown" data-tool-name="task_v2">
 <details>
@@ -84,16 +84,16 @@ Status: **completed**
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <think><details><summary>Thought Process</summary>
 Now I have a clear understanding of the current network structure. Let me also read the ppo.py file to get more details about the current implementation before planning.</details></think>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 现在让我读取 `ppo.py` 文件来了解完整代码结构。
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="read" data-tool-name="read_file_v2">
 <details><summary>Tool use: **read_file_v2** • Read file: /home/ubuntu20/Nav4homework/NavRL4homework/isaac-training/training/scripts/ppo.py</summary>
@@ -106,7 +106,7 @@ _**Agent (claude-sonnet-4-6)**_
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <think><details><summary>Thought Process</summary>
 Now I have a complete picture of the current network architecture. Let me summarize what we have and plan for the attention mechanism addition:
@@ -148,11 +148,11 @@ Continuing the convolution calculations through layer 3, I get a final spatial s
 
 The key design choices are using 18 visual tokens from the CNN output, an embedding dimension of 128, 4 attention heads, and 1-2 Transformer layers with learnable positional encoding. I'll extract the state token or mean-pool across all tokens as the Transformer output, then concatenate with the dynamic obstacles branch before feeding into the Actor and Critic networks.</details></think>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 现在我对整个项目结构有了清晰了解。让我制定详细计划。
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="unknown" data-tool-name="create_plan">
 <details>
@@ -232,12 +232,12 @@ To-do's from the plan have already been created. Do not create them again. Mark 
 
 ---
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <think><details><summary>Thought Process</summary>
 Let me start implementing the plan. I'll begin by reading the current utils.py file to understand the existing code structure, then add the new modules.</details></think>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="read" data-tool-name="read_file_v2">
 <details><summary>Tool use: **read_file_v2** • Read file: /home/ubuntu20/Nav4homework/NavRL4homework/isaac-training/training/scripts/utils.py</summary>
@@ -250,7 +250,7 @@ _**Agent (claude-sonnet-4-6)**_
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <think><details><summary>Thought Process</summary>
 Now I have a clear picture of both files. Let me implement the changes:
@@ -295,7 +295,7 @@ I'm deciding whether to modify the existing CNN backbone or keep it unchanged. T
 
 Writing the backbone architecture... I'll stick with `nn.ELU()` for consistency with the existing code. For the transformer encoder, I'm using pre-norm (`norm_first=True`) which is more stable during training, and I'll set dropout to 0 to avoid stochastic behavior during evaluation since RL already has exploration built in.</details></think>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="unknown" data-tool-name="todo_write">
 <details>
@@ -372,11 +372,11 @@ Status: **completed**
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 在 `utils.py` 末尾的 `BetaActor` 类后面插入三个新模块类：
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="write" data-tool-name="edit_file_v2">
 
@@ -391,7 +391,7 @@ _**Agent (claude-sonnet-4-6)**_
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="unknown" data-tool-name="todo_write">
 <details>
@@ -468,11 +468,11 @@ Status: **completed**
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 现在修改 `ppo.py`，同时更新 import 语句和 `feature_extractor` 构建逻辑：
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="write" data-tool-name="edit_file_v2">
 
@@ -487,7 +487,7 @@ _**Agent (claude-sonnet-4-6)**_
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="write" data-tool-name="edit_file_v2">
 
@@ -502,11 +502,11 @@ _**Agent (claude-sonnet-4-6)**_
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 现在检查 `ppo.py` 中是否还有不再需要的 `Rearrange` import（因为旧 CNN 的 `Rearrange` 已经删掉了，但 `dynamic_obstacle_network` 还在用它）：
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="unknown" data-tool-name="ripgrep_raw_search">
 <details>
@@ -551,11 +551,11 @@ Status: **completed**
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 `Rearrange` 仍被 `dynamic_obstacle_network` 使用，import 保留正确。现在验证修改后的 `ppo.py` 全貌：
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="read" data-tool-name="read_file_v2">
 <details><summary>Tool use: **read_file_v2** • Read file: /home/ubuntu20/Nav4homework/NavRL4homework/isaac-training/training/scripts/ppo.py</summary>
@@ -568,7 +568,7 @@ _**Agent (claude-sonnet-4-6)**_
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="unknown" data-tool-name="todo_write">
 <details>
@@ -645,7 +645,7 @@ Status: **completed**
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="unknown" data-tool-name="read_lints">
 <details>
@@ -687,11 +687,11 @@ Status: **completed**
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 无 linter 错误。快速验证新增的三个类在 `utils.py` 中位置正确：
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="unknown" data-tool-name="ripgrep_raw_search">
 <details>
@@ -736,7 +736,7 @@ Status: **completed**
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="unknown" data-tool-name="todo_write">
 <details>
@@ -813,7 +813,7 @@ Status: **completed**
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 所有任务已完成，无 lint 错误。以下是本次改动的完整总结：
 
@@ -864,14 +864,14 @@ _**User**_
 
 ---
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <think><details><summary>Thought Process</summary>
 The user is asking whether training parameters need to be modified after adding the attention mechanism. Let me check the relevant config files and the current implementation to analyze what might need adjustment.
 
 Let me look at the ppo.yaml and train.yaml config files.</details></think>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="read" data-tool-name="read_file_v2">
 <details><summary>Tool use: **read_file_v2** • Read file: /home/ubuntu20/Nav4homework/NavRL4homework/isaac-training/training/cfg/ppo.yaml</summary>
@@ -884,7 +884,7 @@ _**Agent (claude-sonnet-4-6)**_
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="read" data-tool-name="read_file_v2">
 <details><summary>Tool use: **read_file_v2** • Read file: /home/ubuntu20/Nav4homework/NavRL4homework/isaac-training/training/cfg/train.yaml</summary>
@@ -897,7 +897,7 @@ _**Agent (claude-sonnet-4-6)**_
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <think><details><summary>Thought Process</summary>
 The user is asking whether training parameters need to be adjusted after adding the attention mechanism. Let me analyze:
@@ -911,7 +911,7 @@ For the learning rate, 5e-4 works for RL with Transformers, though I could exper
 
 The real bottleneck is the minibatch size—with only 64 total samples split into 16 minibatches of 4, that's too small for effective Transformer training. I should reduce num_minibatches to 4 or 8 to get larger minibatches, and I might also lower training_epoch_num from 4 to 2 or 3 since the Transformer's expressiveness could lead to overfitting with too many update passes.</details></think>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 需要关注以下几点，让我结合当前配置来分析：
 
@@ -955,7 +955,7 @@ _**User**_
 
 ---
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <think><details><summary>Thought Process</summary>
 The user is asking why the Transformer module has so many parameters (~300K). Let me calculate the exact parameter count breakdown.
@@ -981,7 +981,7 @@ Comparing to the old architecture: the CNN was around 42K, dynamic obstacles sta
 
 The transformer's cost comes from multi-head attention (about 66K for query, key, value, and output projections) and the feed-forward network (around 131K), totaling roughly 200K per layer. The old CNN was much cheaper because convolutional layers with small kernels have far fewer parameters than fully-connected layers. The fundamental difference is that transformers use dense attention and FFN layers with O(D²) parameter scaling, whereas convolutions rely on local connections and weight sharing, making them far more parameter-efficient.</details></think>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 让我精确计算每个子模块的参数量，对比新旧架构：
 
@@ -1079,12 +1079,12 @@ _**User**_
 
 ---
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <think><details><summary>Thought Process</summary>
 The user wants to modify the `dim_feedforward` from `embed_dim * 4` to `embed_dim * 2` in the `LidarAttentionEncoder` class in `utils.py`.</details></think>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="write" data-tool-name="edit_file_v2">
 
@@ -1099,7 +1099,7 @@ _**Agent (claude-sonnet-4-6)**_
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 已修改。FFN 展开倍数从 4× 改为 2×，Transformer 层参数量从 ~198K 降至 ~100K，`LidarAttentionEncoder` 整体约 **~110K**（vs 旧 CNN 的 42K，差距从 5× 缩小到 2.5×）。
 
@@ -1111,12 +1111,12 @@ wandb统计是否需要修改
 
 ---
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <think><details><summary>Thought Process</summary>
 The user is asking whether the wandb statistics need to be modified after adding the attention mechanism. Let me check the training script to see what's currently being logged to wandb.</details></think>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="search" data-tool-name="glob_file_search">
 <details>
@@ -1140,7 +1140,7 @@ Directory: **/home/ubuntu20/Nav4homework/NavRL4homework/isaac-training/training/
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="read" data-tool-name="read_file_v2">
 <details><summary>Tool use: **read_file_v2** • Read file: /home/ubuntu20/Nav4homework/NavRL4homework/isaac-training/training/scripts/train.py</summary>
@@ -1153,7 +1153,7 @@ _**Agent (claude-sonnet-4-6)**_
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <think><details><summary>Thought Process</summary>
 Let me look at the `_update` method in ppo.py to see what's being returned and logged to wandb.
@@ -1179,11 +1179,11 @@ The existing logged metrics—actor loss, critic loss, entropy, actor and critic
 
 Looking at the update method, I notice the feature extractor gradients aren't being clipped at all, which is a real concern with a Transformer backbone. I should add both gradient clipping for the feature extractor and log its norm alongside the other gradient metrics in the PPO update method.</details></think>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 看完训练代码后，发现一个比 wandb 统计更重要的问题——`_update` 方法里**特征提取器的梯度没有被裁剪，也没有被监控**：
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="read" data-tool-name="read_file_v2">
 <details><summary>Tool use: **read_file_v2** • Read file: /home/ubuntu20/Nav4homework/NavRL4homework/isaac-training/training/scripts/ppo.py</summary>
@@ -1196,7 +1196,7 @@ _**Agent (claude-sonnet-4-6)**_
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <think><details><summary>Thought Process</summary>
 I can see:
@@ -1209,7 +1209,7 @@ This is a real issue. I should fix both:
 2. Add feature_extractor_grad_norm to the returned TensorDict for wandb logging
 Now I'm updating the `ppo.py` file to implement these fixes.</details></think>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 发现两个问题：
 1. **`feature_extractor` 梯度没有裁剪** — Transformer 梯度更容易爆炸，旧 CNN 时问题不大，现在必须加
@@ -1217,7 +1217,7 @@ _**Agent (claude-sonnet-4-6)**_
 
 两个问题一起修复：
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="write" data-tool-name="edit_file_v2">
 
@@ -1232,7 +1232,7 @@ _**Agent (claude-sonnet-4-6)**_
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="unknown" data-tool-name="read_lints">
 <details>
@@ -1270,7 +1270,7 @@ Status: **completed**
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 无报错。总结这次修改：
 
@@ -1372,7 +1372,7 @@ Rendering: 2200it [01:26, 25.54it/s][2026-06-09 21:03:54,902][matplotlib][DEBUG]
 
 ---
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <think><details><summary>Thought Process</summary>
 The user is reporting that after adding the attention mechanism, the wandb website doesn't show visualization for a long time (no data), and the training seems to be very slow (took a long time before data started appearing).
@@ -1392,7 +1392,7 @@ So the key insight is that by flattening the batch dimensions and processing eve
 
 Now I'm verifying that my approach of separating the feature extraction and critic calls will work correctly—the critic needs to operate on the flattened batch, and I'll reshape the output back to match the original batch dimensions.</details></think>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 这个问题的根源在日志里已经明确说明了：
 
@@ -1405,7 +1405,7 @@ the batching rule for aten::_scaled_dot_product_efficient_attention.
 
 解决方法：把 `vmap` 改为直接 `reshape` 拍平成单一批次再处理（原生 `MultiheadAttention` 完全支持批处理，不需要 `vmap`）。
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="read" data-tool-name="read_file_v2">
 <details><summary>Tool use: **read_file_v2** • Read file: /home/ubuntu20/Nav4homework/NavRL4homework/isaac-training/training/scripts/ppo.py</summary>
@@ -1418,7 +1418,7 @@ _**Agent (claude-sonnet-4-6)**_
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="write" data-tool-name="edit_file_v2">
 
@@ -1433,7 +1433,7 @@ _**Agent (claude-sonnet-4-6)**_
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="unknown" data-tool-name="read_lints">
 <details>
@@ -1471,11 +1471,11 @@ Status: **completed**
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 无报错。来确认修改后的完整 `train` 方法：
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <tool-use data-tool-type="read" data-tool-name="read_file_v2">
 <details><summary>Tool use: **read_file_v2** • Read file: /home/ubuntu20/Nav4homework/NavRL4homework/isaac-training/training/scripts/ppo.py</summary>
@@ -1488,7 +1488,7 @@ _**Agent (claude-sonnet-4-6)**_
 
 </details></tool-use>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 逻辑正确。总结：
 
@@ -1506,7 +1506,7 @@ _**User**_
 
 ---
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 <think><details><summary>Thought Process</summary>
 The user is asking whether the vmap slow fallback affected the training results (e.g., wrong gradients, wrong values), or just caused a delay in wandb uploads.
@@ -1528,7 +1528,7 @@ So the answer is: training correctness was NOT affected, but throughput and spee
 
 The real question is whether they need to restart from scratch or if the existing training run produced valid results that were just slow.</details></think>
 
-_**Agent (claude-sonnet-4-6)**_
+_**Agent (claude-opus-4-8)**_
 
 **训练结果（梯度、参数更新）完全没有影响**，`vmap` 的慢速回退只是把高效的并行批处理退化成了串行循环，计算结果是完全一致的。
 
@@ -1548,3 +1548,352 @@ _**Agent (claude-sonnet-4-6)**_
 - 如果之前已经跑了一段时间，**那些 checkpoint 是有效的**，可以继续用
 - 修完 `vmap` 后加载旧 checkpoint 继续训练完全没问题
 - 唯一损失的是时间（以前 1 小时能跑的迭代数，现在可能只跑了 1/10）
+
+---
+
+_**User**_
+
+andb: wandb version 0.27.2 is available!  To upgrade, please run:
+wandb:  $ pip install wandb --upgrade
+wandb: Tracking run with wandb version 0.12.21
+wandb: Run data is saved locally in /home/chai/code/NavRL4homework/NavRL4homework/isaac-training/training/scripts/wandb/run-20260609_212348-c1xqoku0
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run navigation_training/06-09_21-23
+wandb: ⭐️ View project at https://wandb.ai/3239562612-sichuan-university/NavRL4homework
+wandb: 🚀 View run at https://wandb.ai/3239562612-sichuan-university/NavRL4homework/runs/c1xqoku0
+2026-06-09 13:24:03 [25,181ms] [Warning] [omni.client.python] Detected a blocking function. This will cause hitches or hangs in the UI. Please switch to the async version:
+  File "/home/chai/code/NavRL4homework/NavRL4homework/isaac-training/training/scripts/train.py", line 137, in <module>
+  File "/home/chai/miniconda3/envs/NavRLWB/lib/python3.10/site-packages/hydra/main.py", line 94, in decorated_main
+  File "/home/chai/miniconda3/envs/NavRLWB/lib/python3.10/site-packages/hydra/_internal/utils.py", line 394, in _run_hydra
+  File "/home/chai/miniconda3/envs/NavRLWB/lib/python3.10/site-packages/hydra/_internal/utils.py", line 457, in _run_app
+  File "/home/chai/miniconda3/envs/NavRLWB/lib/python3.10/site-packages/hydra/_internal/utils.py", line 220, in run_and_report
+  File "/home/chai/miniconda3/envs/NavRLWB/lib/python3.10/site-packages/hydra/_internal/utils.py", line 458, in <lambda>
+  File "/home/chai/miniconda3/envs/NavRLWB/lib/python3.10/site-packages/hydra/_internal/hydra.py", line 119, in run
+  File "/home/chai/miniconda3/envs/NavRLWB/lib/python3.10/site-packages/hydra/core/utils.py", line 186, in run_job
+  File "/home/chai/code/NavRL4homework/NavRL4homework/isaac-training/training/scripts/train.py", line 47, in main
+  File "<frozen importlib._bootstrap>", line 1027, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1006, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 688, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 883, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/home/chai/code/NavRL4homework/NavRL4homework/isaac-training/training/scripts/env.py", line 6, in <module>
+  File "<frozen importlib._bootstrap>", line 1027, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 992, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1027, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1006, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 688, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 883, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/OmniDrones/omni_drones/envs/__init__.py", line 35, in <module>
+  File "<frozen importlib._bootstrap>", line 1027, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1006, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 688, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 883, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/OmniDrones/omni_drones/envs/pinball.py", line 43, in <module>
+  File "<frozen importlib._bootstrap>", line 1027, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1006, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 688, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 883, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/orbit/source/extensions/omni.isaac.orbit/omni/isaac/orbit/sensors/__init__.py", line 36, in <module>
+  File "<frozen importlib._bootstrap>", line 1027, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1006, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 688, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 883, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/orbit/source/extensions/omni.isaac.orbit/omni/isaac/orbit/sensors/camera/__init__.py", line 8, in <module>
+  File "<frozen importlib._bootstrap>", line 1027, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1006, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 688, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 883, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/orbit/source/extensions/omni.isaac.orbit/omni/isaac/orbit/sensors/camera/camera.py", line 22, in <module>
+  File "<frozen importlib._bootstrap>", line 1027, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1006, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 688, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 883, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/orbit/source/extensions/omni.isaac.orbit/omni/isaac/orbit/sim/__init__.py", line 29, in <module>
+  File "<frozen importlib._bootstrap>", line 1027, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1006, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 688, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 883, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/orbit/source/extensions/omni.isaac.orbit/omni/isaac/orbit/sim/converters/__init__.py", line 20, in <module>
+  File "<frozen importlib._bootstrap>", line 1027, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1006, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 688, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 883, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/orbit/source/extensions/omni.isaac.orbit/omni/isaac/orbit/sim/converters/asset_converter_base.py", line 17, in <module>
+  File "<frozen importlib._bootstrap>", line 1027, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1006, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 688, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 883, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/orbit/source/extensions/omni.isaac.orbit/omni/isaac/orbit/utils/assets.py", line 27, in <module>
+  File "/home/chai/issacsim-2023/exts/omni.isaac.core/omni/isaac/core/utils/nucleus.py", line 504, in get_assets_root_path
+  File "/home/chai/issacsim-2023/exts/omni.isaac.core/omni/isaac/core/utils/nucleus.py", line 191, in check_server
+  File "/home/chai/issacsim-2023/kit/extscore/omni.client/omni/client/__init__.py", line 161, in stat
+
+2026-06-09 13:26:04 [146,058ms] [Warning] [omni.isaac.core.utils.nucleus] /persistent/app/omniverse/mountedDrives setting not found
+2026-06-09 13:26:07 [149,507ms] [Warning] [omni.isaac.core.utils.nucleus] /persistent/app/omniverse/mountedDrives setting not found
+2026-06-09 13:26:07 [149,508ms] [Warning] [omni.isaac.core.utils.nucleus] /persistent/app/omniverse/mountedDrives setting not found
+[2026-06-09 21:26:07,688][trimesh.util][DEBUG] - falling back to hashlib hashing: `pip install xxhash`for 50x faster cache checks
+[Navigation Environment]: Initializing Env...
+[149.719s] [ext: omni.physx.fabric-105.1.10-5.1] startup
+2026-06-09 13:26:07 [149,773ms] [Warning] [omni.fabric.plugin] No source has valid data array=0x3a857720 usdValid=0 cpuValid=0
+[2026-06-09 21:26:07,906][root][INFO] - Reading Hummingbird's params from /home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/OmniDrones/omni_drones/robots/assets/usd/hummingbird.yaml.
+[INFO] Generating terrains randomly took : 0.090341 seconds
+[2026-06-09 21:26:08,450][trimesh.util][DEBUG] - 2 items cleared from cache: ['face_normals', 'triangles']
+~*~*~*
+~*~*~* Direct GPU Helper:
+~*~*~*   80 rigid dynamics
+~*~*~*   1024 articulations, maxLinks=5
+~*~*~*
+2026-06-09 13:26:37 [179,657ms] [Warning] [omni.hydra.scene_delegate.plugin] Calling getBypassRenderSkelMeshProcessing for prim /Visuals/TerrainOrigin.proto0_X_line_id0 that has not been populated
+{'agents': {'action': torch.Size([1024, 4]),
+            'observation': {'direction': torch.Size([1024, 1, 3]),
+                            'dynamic_obstacle': torch.Size([1024, 1, 5, 10]),
+                            'lidar': torch.Size([1024, 1, 36, 4]),
+                            'state': torch.Size([1024, 8])}},
+ 'done': torch.Size([1024, 1]),
+ 'info': {'drone_state': torch.Size([1024, 1, 13])},
+ 'next': {'agents': {'observation': {'direction': torch.Size([1024, 1, 3]),
+                                     'dynamic_obstacle': torch.Size([1024, 1, 5, 10]),
+                                     'lidar': torch.Size([1024, 1, 36, 4]),
+                                     'state': torch.Size([1024, 8])},
+                     'reward': torch.Size([1024, 1])},
+          'done': torch.Size([1024, 1]),
+          'info': {'drone_state': torch.Size([1024, 1, 13])},
+          'stats': {'collision': torch.Size([1024, 1]),
+                    'episode_len': torch.Size([1024, 1]),
+                    'reach_goal': torch.Size([1024, 1]),
+                    'return': torch.Size([1024, 1]),
+                    'truncated': torch.Size([1024, 1])},
+          'terminated': torch.Size([1024, 1]),
+          'truncated': torch.Size([1024, 1])},
+ 'stats': {'collision': torch.Size([1024, 1]),
+           'episode_len': torch.Size([1024, 1]),
+           'reach_goal': torch.Size([1024, 1]),
+           'return': torch.Size([1024, 1]),
+           'truncated': torch.Size([1024, 1])},
+ 'terminated': torch.Size([1024, 1]),
+ 'truncated': torch.Size([1024, 1])}
+['rotor_0_joint', 'rotor_1_joint', 'rotor_2_joint', 'rotor_3_joint']
+{'rotor_0_joint': 0, 'rotor_1_joint': 1, 'rotor_2_joint': 2, 'rotor_3_joint': 3}
+[2026-06-09 21:26:39,803][root][INFO] - Default parameters:
+Mass: [[0.6800000071525574]]
+Inertia: [[0.007000000681728125, 0.007000000681728125, 0.011999999172985554]]
+Thrust2Weight: [[0.8999204039573669, 0.8999204039573669, 0.8999204039573669, 0.8999204039573669]]
+Force2Moment: [[62.499996185302734, 62.499996185302734, 62.499996185302734, 62.499996185302734]]
+/home/chai/issacsim-2023/extscache/omni.pip.torch-2_0_1-2.0.2+105.1.lx64/torch-2-0-1/torch/nn/modules/lazy.py:180: UserWarning: Lazy modules are a new feature under heavy development so changes to the API or functionality can happen at any moment.
+  warnings.warn('Lazy modules are a new feature under heavy development '
+/home/chai/issacsim-2023/extscache/omni.pip.torch-2_0_1-2.0.2+105.1.lx64/torch-2-0-1/torch/nn/modules/conv.py:459: UserWarning: Applied workaround for CuDNN issue, install nvrtc.so (Triggered internally at ../aten/src/ATen/native/cudnn/Conv_v8.cpp:80.)
+  return F.conv2d(input, weight, bias, self.stride,
+/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/rl/torchrl/collectors/collectors.py:541: UserWarning: total_frames (1200000000.0) is not exactly divisible by frames_per_batch (32768).This means 29696.0 additional frames will be collected.To silence this message, set the environment variable RL_WARNINGS to False.
+  warnings.warn(
+Module omni.isaac.orbit.utils.warp.kernels load on device 'cuda:0' took 0.98 ms
+/home/chai/issacsim-2023/extscache/omni.pip.torch-2_0_1-2.0.2+105.1.lx64/torch-2-0-1/torch/_functorch/deprecated.py:58: UserWarning: We've integrated functorch into PyTorch. As the final step of the integration, functorch.vmap is deprecated as of PyTorch 2.0 and will be deleted in a future version of PyTorch >= 2.3. Please use torch.vmap instead; see the PyTorch 2.0 release notes and/or the torch.func migration guide for more details https://pytorch.org/docs/master/func.migrating.html
+  warn_deprecated('vmap', 'torch.vmap')
+/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/rl/torchrl/envs/utils.py:160: UserWarning: The expected key set and actual key set differ. This will work but with a slower throughput than when the specs match exactly the actual key set in the data. Expected - Actual keys=set(), 
+Actual - Expected keys={'beta', '_dynamic_obstacle_feature', '_feature', ('agents', 'action_normalized'), ('collector', 'traj_ids'), 'state_value', 'alpha', '_attn_feature', 'sample_log_prob'}.
+  warnings.warn(
+[NavRL]: start evaluating policy at training step:  0
+Rendering: 2200it [01:27, 25.10it/s][2026-06-09 21:28:11,708][matplotlib][DEBUG] - matplotlib data path: /home/chai/issacsim-2023/exts/omni.isaac.core_archive/pip_prebundle/matplotlib/mpl-data
+[2026-06-09 21:28:11,710][matplotlib][DEBUG] - CONFIGDIR=/home/chai/.config/matplotlib
+[2026-06-09 21:28:11,710][matplotlib][DEBUG] - interactive is False
+[2026-06-09 21:28:11,710][matplotlib][DEBUG] - platform is linux
+[2026-06-09 21:28:11,727][matplotlib][DEBUG] - CACHEDIR=/home/chai/.cache/matplotlib
+[2026-06-09 21:28:11,728][matplotlib.font_manager][DEBUG] - Using fontManager instance from /home/chai/.cache/matplotlib/fontlist-v330.json
+
+[NavRL]: evaluation done.
+[NavRL]: model saved at training step:  0
+[2026-06-09 21:28:13,852][py.warnings][WARNING] - /home/chai/issacsim-2023/extscache/omni.pip.torch-2_0_1-2.0.2+105.1.lx64/torch-2-0-1/torch/_functorch/deprecated.py:58: UserWarning: We've integrated functorch into PyTorch. As the final step of the integration, functorch.vmap is deprecated as of PyTorch 2.0 and will be deleted in a future version of PyTorch >= 2.3. Please use torch.vmap instead; see the PyTorch 2.0 release notes and/or the torch.func migration guide for more details https://pytorch.org/docs/master/func.migrating.html
+  warn_deprecated('vmap', 'torch.vmap')
+
+2026-06-09 13:28:13 [275,720ms] [Warning] [py.warnings] /home/chai/issacsim-2023/extscache/omni.pip.torch-2_0_1-2.0.2+105.1.lx64/torch-2-0-1/torch/_functorch/deprecated.py:58: UserWarning: We've integrated functorch into PyTorch. As the final step of the integration, functorch.vmap is deprecated as of PyTorch 2.0 and will be deleted in a future version of PyTorch >= 2.3. Please use torch.vmap instead; see the PyTorch 2.0 release notes and/or the torch.func migration guide for more details https://pytorch.org/docs/master/func.migrating.html
+  warn_deprecated('vmap', 'torch.vmap')
+
+Rendering: 2200it [01:40, 25.10it/s]wandb: Network error (SSLError), entering retry loop.
+wandb: Network error (SSLError), entering retry loop.
+[NavRL]: start evaluating policy at training step:  1000
+                                    Error executing job with overrides: ['headless=True', 'env.num_envs=1024', 'wandb.mode=online']
+RuntimeError: TensorDictModule failed with operation
+    LidarAttentionEncoder(
+      (lidar_tokenizer): LidarTokenizer(
+        (backbone): Sequential(
+          (0): Conv2d(1, 4, kernel_size=(5, 3), stride=(1, 1), padding=(2, 1))
+          (1): ELU(alpha=1.0)
+          (2): Conv2d(4, 16, kernel_size=(5, 3), stride=(2, 1), padding=(2, 1))
+          (3): ELU(alpha=1.0)
+          (4): Conv2d(16, 16, kernel_size=(5, 3), stride=(2, 2), padding=(2, 1))
+          (5): ELU(alpha=1.0)
+        )
+        (projection): Conv2d(16, 128, kernel_size=(1, 1), stride=(1, 1))
+      )
+      (state_tokenizer): StateTokenizer(
+        (proj): Sequential(
+          (0): Linear(in_features=8, out_features=128, bias=True)
+          (1): LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+        )
+      )
+      (transformer): TransformerEncoder(
+        (layers): ModuleList(
+          (0): TransformerEncoderLayer(
+            (self_attn): MultiheadAttention(
+              (out_proj): NonDynamicallyQuantizableLinear(in_features=128, out_features=128, bias=True)
+            )
+            (linear1): Linear(in_features=128, out_features=256, bias=True)
+            (dropout): Dropout(p=0.0, inplace=False)
+            (linear2): Linear(in_features=256, out_features=128, bias=True)
+            (norm1): LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+            (norm2): LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+            (dropout1): Dropout(p=0.0, inplace=False)
+            (dropout2): Dropout(p=0.0, inplace=False)
+          )
+        )
+      )
+    )
+    in_keys=[('agents', 'observation', 'lidar'), ('agents', 'observation', 'state')]
+    out_keys=['_attn_feature'].
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/chai/code/NavRL4homework/NavRL4homework/isaac-training/training/scripts/train.py", line 108, in main
+    eval_info = evaluate(
+  File "/home/chai/issacsim-2023/extscache/omni.pip.torch-2_0_1-2.0.2+105.1.lx64/torch-2-0-1/torch/utils/_contextlib.py", line 115, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/chai/code/NavRL4homework/NavRL4homework/isaac-training/training/scripts/utils.py", line 269, in evaluate
+    trajs = env.rollout(
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/rl/torchrl/envs/common.py", line 2504, in rollout
+    tensordicts = self._rollout_nonstop(**kwargs)
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/rl/torchrl/envs/common.py", line 2588, in _rollout_nonstop
+    tensordict_ = policy(tensordict_)
+  File "/home/chai/code/NavRL4homework/NavRL4homework/isaac-training/training/scripts/ppo.py", line 88, in __call__
+    self.feature_extractor(tensordict)
+  File "/home/chai/issacsim-2023/extscache/omni.pip.torch-2_0_1-2.0.2+105.1.lx64/torch-2-0-1/torch/nn/modules/module.py", line 1501, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/tensordict/tensordict/nn/common.py", line 289, in wrapper
+    return func(_self, tensordict, *args, **kwargs)
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/tensordict/tensordict/_contextlib.py", line 126, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/tensordict/tensordict/nn/utils.py", line 261, in wrapper
+    return func(_self, tensordict, *args, **kwargs)
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/tensordict/tensordict/nn/sequence.py", line 428, in forward
+    tensordict = self._run_module(module, tensordict, **kwargs)
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/tensordict/tensordict/nn/sequence.py", line 409, in _run_module
+    tensordict = module(tensordict, **kwargs)
+  File "/home/chai/issacsim-2023/extscache/omni.pip.torch-2_0_1-2.0.2+105.1.lx64/torch-2-0-1/torch/nn/modules/module.py", line 1501, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/tensordict/tensordict/nn/common.py", line 289, in wrapper
+    return func(_self, tensordict, *args, **kwargs)
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/tensordict/tensordict/_contextlib.py", line 126, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/tensordict/tensordict/nn/utils.py", line 261, in wrapper
+    return func(_self, tensordict, *args, **kwargs)
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/tensordict/tensordict/nn/common.py", line 1224, in forward
+    raise err from RuntimeError(
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/tensordict/tensordict/nn/common.py", line 1198, in forward
+    raise err
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/tensordict/tensordict/nn/common.py", line 1184, in forward
+    tensors = self._call_module(tensors, **kwargs)
+  File "/home/chai/code/Whole-Body-Navigation-RL/isaac-training/third_party/tensordict/tensordict/nn/common.py", line 1141, in _call_module
+    out = self.module(*tensors, **kwargs)
+  File "/home/chai/issacsim-2023/extscache/omni.pip.torch-2_0_1-2.0.2+105.1.lx64/torch-2-0-1/torch/nn/modules/module.py", line 1501, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/chai/code/NavRL4homework/NavRL4homework/isaac-training/training/scripts/utils.py", line 211, in forward
+    out = self.transformer(tokens)                                  # (N, 1+num_visual_tokens, D)
+  File "/home/chai/issacsim-2023/extscache/omni.pip.torch-2_0_1-2.0.2+105.1.lx64/torch-2-0-1/torch/nn/modules/module.py", line 1501, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/chai/issacsim-2023/extscache/omni.pip.torch-2_0_1-2.0.2+105.1.lx64/torch-2-0-1/torch/nn/modules/transformer.py", line 315, in forward
+    output = mod(output, src_mask=mask, is_causal=is_causal, src_key_padding_mask=src_key_padding_mask_for_layers)
+  File "/home/chai/issacsim-2023/extscache/omni.pip.torch-2_0_1-2.0.2+105.1.lx64/torch-2-0-1/torch/nn/modules/module.py", line 1501, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/chai/issacsim-2023/extscache/omni.pip.torch-2_0_1-2.0.2+105.1.lx64/torch-2-0-1/torch/nn/modules/transformer.py", line 588, in forward
+    x = x + self._sa_block(self.norm1(x), src_mask, src_key_padding_mask, is_causal=is_causal)
+  File "/home/chai/issacsim-2023/extscache/omni.pip.torch-2_0_1-2.0.2+105.1.lx64/torch-2-0-1/torch/nn/modules/transformer.py", line 599, in _sa_block
+    x = self.self_attn(x, x, x,
+  File "/home/chai/issacsim-2023/extscache/omni.pip.torch-2_0_1-2.0.2+105.1.lx64/torch-2-0-1/torch/nn/modules/module.py", line 1501, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/chai/issacsim-2023/extscache/omni.pip.torch-2_0_1-2.0.2+105.1.lx64/torch-2-0-1/torch/nn/modules/activation.py", line 1205, in forward
+    attn_output, attn_output_weights = F.multi_head_attention_forward(
+  File "/home/chai/issacsim-2023/extscache/omni.pip.torch-2_0_1-2.0.2+105.1.lx64/torch-2-0-1/torch/nn/functional.py", line 5224, in multi_head_attention_forward
+    q, k, v = _in_projection_packed(query, key, value, in_proj_weight, in_proj_bias)
+  File "/home/chai/issacsim-2023/extscache/omni.pip.torch-2_0_1-2.0.2+105.1.lx64/torch-2-0-1/torch/nn/functional.py", line 4767, in _in_projection_packed
+    proj = proj.unflatten(-1, (3, E)).unsqueeze(0).transpose(0, -2).squeeze(-2).contiguous()
+torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 30.00 MiB (GPU 0; 47.48 GiB total capacity; 37.13 GiB already allocated; 37.56 MiB free; 38.57 GiB reserved in total by PyTorch) If reserved memory is >> allocated memory try setting max_split_size_mb to avoid fragmentation.  See documentation for Memory Management and PYTORCH_CUDA_ALLOC_CONF
+
+Set the environment variable HYDRA_FULL_ERROR=1 for a complete stack trace.
+wandb: Waiting for W&B process to finish... (failed 1). Press Control-C to abort syncing.
+wandb: Network error (SSLError), entering retry loop.
+wandb: Network error (ProxyError), entering retry loop.d)
+wandb:                                                                                
+wandb: 
+wandb: Run history:
+wandb:             actor_grad_norm ▅▆▄█▆▆▆▅▅▅▅▄▅▄▃▄▄▃▄▄▃▃▃▃▃▂▁▂▂▂▂▂▂▁▁▁▁▂▁▂
+wandb:                  actor_loss ▄▅▄▃▁▁▃▄▂▅▂▄▅▅▅▂▃▃██▄▄▄▄▃▃▂▄▅▃▃▅▆▃▃▃▃▂▄▆
+wandb:            critic_grad_norm ▆█▅▃▂▆▃▁▁▂▅▃▃▂▃▂▂▁▂▄▃▂▂▃▂▁▃▃▂▂▃▂▃▂▃▂▄▄▃▅
+wandb:                 critic_loss ▄█▆▁▁▁▁▁▁▁▁▁▁▂▂▁▂▂▂▂▃▂▂▂▂▃▂▃▂▄▃▃▃▃▄▃▅▄▃▅
+wandb:                     entropy ▁▁▂▃▃▃▄▄▄▄▄▄▅▅▅▅▅▅▅▆▆▆▆▆▆▇▇▇▇▇▇▇▇▇▇▇████
+wandb:                  env_frames ▁▁▁▂▂▂▂▂▂▃▃▃▃▃▄▄▄▄▄▄▅▅▅▅▅▅▆▆▆▆▆▇▇▇▇▇▇███
+wandb:        eval/stats.collision ▁
+wandb:      eval/stats.episode_len ▁
+wandb:       eval/stats.reach_goal ▁
+wandb:           eval/stats.return ▁
+wandb:        eval/stats.truncated ▁
+wandb:               explained_var ▁▅█▇█████▇███████▇██▇███████████████▇███
+wandb: feature_extractor_grad_norm ▁▃▅▄▄█▅▅▄▄▅▅▅▄▄▄▅▅▆▆▅▅▅▅▅▄▅▅▅▅▆▆▇▆▆▆▅▇▇█
+wandb:                 rollout_fps ▇█▆▆▇▆▆▆▆▆▆▆▆▆▆▆▆▅▆▆▅▆▅▁▆▅▆▆▆▅▆▇▆▆▆▆▆▆▆▆
+wandb:       train/stats.collision ▁█▄▇▄▅▅▄▂▂▅▅▅▄▅▃▅▄▄▄▄▄
+wandb:     train/stats.episode_len ▄▁▅▂▄▄▄▄▇█▅▄▄▆▅▆▅▆▆▆▇▇
+wandb:      train/stats.reach_goal ▁▁▁▁▁▅▆▆▆▆▆▇▇▇▇█▇▇▇██▇
+wandb:          train/stats.return ▁▅▆▆▇▇▇▇██▇▇▇█▇███████
+wandb:       train/stats.truncated ▁▃▆▅▇▆▇▇██▆▆▆▇▆▇▇▇▇▇▇▇
+wandb: 
+wandb: Run summary:
+wandb:             actor_grad_norm 0.44303
+wandb:                  actor_loss -0.00382
+wandb:            critic_grad_norm 0.15373
+wandb:                 critic_loss 0.0239
+wandb:                     entropy 0.00392
+wandb:                  env_frames 32768000
+wandb:        eval/stats.collision 0.0
+wandb:      eval/stats.episode_len 2200.0
+wandb:       eval/stats.reach_goal 0.0
+wandb:           eval/stats.return 8291.37793
+wandb:        eval/stats.truncated 1.0
+wandb:               explained_var 0.944
+wandb: feature_extractor_grad_norm 0.73574
+wandb:                 rollout_fps 83362.96796
+wandb:       train/stats.collision 0.56647
+wandb:     train/stats.episode_len 1491.0116
+wandb:      train/stats.reach_goal 0.36127
+wandb:          train/stats.return 9345.39258
+wandb:       train/stats.truncated 0.43353
+wandb: 
+wandb: Synced navigation_training/06-09_21-23: https://wandb.ai/3239562612-sichuan-university/NavRL4homework/runs/c1xqoku0
+wandb: Synced 6 W&B file(s), 1 media file(s), 0 artifact file(s) and 1 other file(s)
+wandb: Find logs at: ./wandb/run-20260609_212348-c1xqoku0/logs
+2026-06-09 13:52:45 [1,746,990ms] [Warning] [carb] [Plugin: omni.spectree.delegate.plugin] Module /home/chai/issacsim-2023/kit/exts/omni.usd_resolver/bin/libomni.spectree.delegate.plugin.so remained loaded after unload request
+2026-06-09 13:52:45 [1,746,991ms] [Warning] [omni.stageupdate.plugin] Deprecated: direct use of IStageUpdate callbacks is deprecated. Use IStageUpdate::getStageUpdate instead.
+2026-06-09 13:52:45 [1,746,994ms] [Warning] [omni.graph.core.plugin] Could not find category 'Replicator:Annotators' for removal
+2026-06-09 13:52:45 [1,746,994ms] [Warning] [omni.graph.core.plugin] Could not find category 'Replicator:Annotators' for removal
+2026-06-09 13:52:45 [1,746,994ms] [Warning] [omni.graph.core.plugin] Could not find category 'Replicator:Annotators' for removal
+2026-06-09 13:52:45 [1,746,994ms] [Warning] [omni.graph.core.plugin] Could not find category 'Replicator:Annotators' for removal
+2026-06-09 13:52:45 [1,746,994ms] [Warning] [omni.graph.core.plugin] Could not find category 'Replicator:Annotators' for removal
+2026-06-09 13:52:45 [1,746,994ms] [Warning] [omni.graph.core.plugin] Could not find category 'Replicator:Annotators' for removal
+2026-06-09 13:52:45 [1,746,994ms] [Warning] [omni.graph.core.plugin] Could not find category 'Replicator:Annotators' for removal
+2026-06-09 13:52:45 [1,746,994ms] [Warning] [omni.graph.core.plugin] Could not find category 'Replicator:Annotators' for removal
+2026-06-09 13:52:45 [1,746,994ms] [Warning] [omni.graph.core.plugin] Node type name '' is missing the unique namespace
+2026-06-09 13:52:45 [1,746,994ms] [Warning] [omni.graph.core.plugin] Could not find category 'Replicator:Annotators' for removal
+2026-06-09 13:52:45 [1,746,994ms] [Warning] [omni.graph.core.plugin] Could not find category 'Replicator:Annotators' for removal
+2026-06-09 13:52:45 [1,746,994ms] [Warning] [omni.graph.core.plugin] Could not find category 'Replicator:Annotators' for removal
+2026-06-09 13:52:45 [1,746,997ms] [Warning] [carb.audio.context] 1 contexts were leaked
+2026-06-09 13:52:45 [1,747,028ms] [Warning] [carb] Recursive unloadAllPlugins() detected!
+2026-06-09 13:52:45 [1,747,034ms] [Warning] [omni.core.ITypeFactory] Module /home/chai/issacsim-2023/kit/exts/omni.activity.core/bin/libomni.activity.core.plugin.so remained loaded after unload request.
+/home/chai/miniconda3/envs/NavRLWB/lib/python3.10/multiprocessing/resource_tracker.py:224: UserWarning: resource_tracker: There appear to be 7 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

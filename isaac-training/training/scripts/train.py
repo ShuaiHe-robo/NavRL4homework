@@ -103,6 +103,7 @@ def main(cfg):
         # Evaluate policy and log info
         if i % cfg.eval_interval == 0:
             print("[NavRL]: start evaluating policy at training step: ", i)
+            torch.cuda.empty_cache()
             env.enable_render(True)
             env.eval()
             eval_info = evaluate(
