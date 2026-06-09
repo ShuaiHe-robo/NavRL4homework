@@ -99,7 +99,7 @@ class NavigationEnv(IsaacEnv):
         cfg_ground = sim_utils.GroundPlaneCfg(color=(0.1, 0.1, 0.1), size=(300., 300.))
         cfg_ground.func("/World/defaultGroundPlane", cfg_ground, translation=(0, 0, 0.01))
 
-        self.map_range = [20.0, 20.0, 4.5]
+        self.map_range = [25.0, 25.0, 4.5]
 
         terrain_cfg = TerrainImporterCfg(
             num_envs=self.num_envs,
