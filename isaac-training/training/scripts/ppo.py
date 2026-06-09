@@ -6,7 +6,7 @@ from tensordict.nn import TensorDictModuleBase, TensorDictSequential, TensorDict
 from einops.layers.torch import Rearrange
 from torchrl.modules import ProbabilisticActor
 from torchrl.envs.transforms import CatTensors
-from utils import ValueNorm, make_mlp, IndependentNormal, Actor, GAE, make_batch, IndependentBeta, BetaActor, vec_to_world
+from utils import ValueNorm, make_mlp, IndependentNormal, Actor, GAE, make_batch, IndependentBeta, BetaActor, vec_to_world, LidarAttentionEncoder
 
 
 
@@ -17,15 +17,12 @@ class PPO(TensorDictModuleBase):
         self.device = device
 
         
-        # Feature extractor for LiDAR
-        feature_extractor_network = nn.Sequential(
-            nn.LazyConv2d(out_channels=4, kernel_size=[5, 3], padding=[2, 1]), nn.ELU(), 
-            nn.LazyConv2d(out_channels=16, kernel_size=[5, 3], stride=[2, 1], padding=[2, 1]), nn.ELU(),
-            nn.LazyConv2d(out_channels=16, kernel_size=[5, 3], stride=[2, 2], padding=[2, 1]), nn.ELU(),
-            Rearrange("n c w h -> n (c w h)"),
-            nn.LazyLinear(128), nn.LayerNorm(128),
+        # LiDAR + state cross-modal attention encoder (TNavRL-style)
+        # Produces 18 visual tokens (9×2 spatial grid from 36×4 LiDAR) + 1 state token → D=128
+        lidar_attention_encoder = LidarAttentionEncoder(
+            embed_dim=128, num_heads=4, num_layers=1, num_visual_tokens=18
         ).to(self.device)
-        
+
         # Dynamic obstacle information extractor
         dynamic_obstacle_network = nn.Sequential(
             Rearrange("n c w h -> n (c w h)"),
@@ -33,10 +30,17 @@ class PPO(TensorDictModuleBase):
         ).to(self.device)
 
         # Feature extractor
+        # Data flow: lidar+state → LidarAttentionEncoder → _attn_feature (N,128)
+        #            dynamic_obstacle → MLP → _dynamic_obstacle_feature (N,64)
+        #            cat[128+64=192] → MLP[256,256] → _feature (N,256)
         self.feature_extractor = TensorDictSequential(
-            TensorDictModule(feature_extractor_network, [("agents", "observation", "lidar")], ["_cnn_feature"]),
+            TensorDictModule(
+                lidar_attention_encoder,
+                [("agents", "observation", "lidar"), ("agents", "observation", "state")],
+                ["_attn_feature"],
+            ),
             TensorDictModule(dynamic_obstacle_network, [("agents", "observation", "dynamic_obstacle")], ["_dynamic_obstacle_feature"]),
-            CatTensors(["_cnn_feature", ("agents", "observation", "state"), "_dynamic_obstacle_feature"], "_feature", del_keys=False), 
+            CatTensors(["_attn_feature", "_dynamic_obstacle_feature"], "_feature", del_keys=False),
             TensorDictModule(make_mlp([256, 256]), ["_feature"], ["_feature"]),
         ).to(self.device)
 
