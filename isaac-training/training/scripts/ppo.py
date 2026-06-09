@@ -166,7 +166,8 @@ class PPO(TensorDictModuleBase):
         self.critic_optim.zero_grad()
         loss.backward()
 
-        actor_grad_norm = nn.utils.clip_grad.clip_grad_norm_(self.actor.parameters(), max_norm=5.) # to prevent gradient growing too large
+        feature_extractor_grad_norm = nn.utils.clip_grad.clip_grad_norm_(self.feature_extractor.parameters(), max_norm=5.)
+        actor_grad_norm = nn.utils.clip_grad.clip_grad_norm_(self.actor.parameters(), max_norm=5.)
         critic_grad_norm = nn.utils.clip_grad.clip_grad_norm_(self.critic.parameters(), max_norm=5.)
         self.feature_extractor_optim.step()
         self.actor_optim.step()
@@ -176,6 +177,7 @@ class PPO(TensorDictModuleBase):
             "actor_loss": actor_loss,
             "critic_loss": critic_loss,
             "entropy": entropy_loss,
+            "feature_extractor_grad_norm": feature_extractor_grad_norm,
             "actor_grad_norm": actor_grad_norm,
             "critic_grad_norm": critic_grad_norm,
             "explained_var": explained_var

@@ -1102,3 +1102,75 @@ _**Agent (claude-sonnet-4-6)**_
 _**Agent (claude-sonnet-4-6)**_
 
 已修改。FFN 展开倍数从 4× 改为 2×，Transformer 层参数量从 ~198K 降至 ~100K，`LidarAttentionEncoder` 整体约 **~110K**（vs 旧 CNN 的 42K，差距从 5× 缩小到 2.5×）。
+
+---
+
+_**User**_
+
+wandb统计是否需要修改
+
+---
+
+_**Agent (claude-sonnet-4-6)**_
+
+<think><details><summary>Thought Process</summary>
+The user is asking whether the wandb statistics need to be modified after adding the attention mechanism. Let me check the training script to see what's currently being logged to wandb.</details></think>
+
+_**Agent (claude-sonnet-4-6)**_
+
+<tool-use data-tool-type="search" data-tool-name="glob_file_search">
+<details>
+<summary>Tool use: **glob_file_search** • Searched codebase "" • **5** results in **1** directory</summary>
+
+Directory: **/home/ubuntu20/Nav4homework/NavRL4homework/isaac-training/training/scripts** (5 files)
+
+| File |
+|------|
+| `utils.py` |
+| `ppo.py` |
+| `env.py` |
+| `train.py` |
+| `eval.py` |
+
+</details>
+</tool-use>
+
+<tool-use data-tool-type="search" data-tool-name="glob_file_search"><details>
+<summary>Tool use: **glob_file_search**</summary>
+
+</details></tool-use>
+
+_**Agent (claude-sonnet-4-6)**_
+
+<tool-use data-tool-type="read" data-tool-name="read_file_v2">
+<details><summary>Tool use: **read_file_v2** • Read file: /home/ubuntu20/Nav4homework/NavRL4homework/isaac-training/training/scripts/train.py</summary>
+
+</details>
+</tool-use>
+
+<tool-use data-tool-type="read" data-tool-name="read_file_v2"><details>
+<summary>Tool use: **read_file_v2**</summary>
+
+</details></tool-use>
+
+_**Agent (claude-sonnet-4-6)**_
+
+<think><details><summary>Thought Process</summary>
+Let me look at the `_update` method in ppo.py to see what's being returned and logged to wandb.
+
+The `_update` method returns a TensorDict with:
+- actor_loss
+- critic_loss
+- entropy
+- actor_grad_norm
+- critic_grad_norm
+- explained_var
+
+And `train()` returns the mean of these metrics.
+
+The `train.py` logs:
+1. `env_frames` and `rollout_fps` - from collector
+2. Train loss stats from `policy.train(data)` - actor_loss, critic_loss, entropy, actor_grad_norm, critic_grad_norm, explained_var
+3. Episode stats like return, episode length, goal reaching, collisions, and truncation flags
+
+Now I'm wondering whether the attention mechanism needs any special wandb logging. The current setup doesn't track attention-specific metrics, though monitoring attention weight entropy could be useful to see if the mechanism is concentrating or dispersing its focus. The feature extractor optimizer already covers the new LidarAttentionEncoder parameters, but there's no separate gradient tracking for just the Transformer component.</details></think>
