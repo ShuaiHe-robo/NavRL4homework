@@ -379,7 +379,7 @@ class NavigationEnv(IsaacEnv):
         self.reset_target(env_ids)
         if (self.training):
             masks = torch.tensor([[1., 0., 1.], [1., 0., 1.], [0., 1., 1.], [0., 1., 1.]], dtype=torch.float, device=self.device)
-            shifts = torch.tensor([[0., 24., 0.], [0., -24., 0.], [24., 0., 0.], [-24., 0., 0.]], dtype=torch.float, device=self.device)
+            shifts = torch.tensor([[0., 25., 0.], [0., -25., 0.], [25., 0., 0.], [-25., 0., 0.]], dtype=torch.float, device=self.device)
             mask_indices = np.random.randint(0, masks.size(0), size=env_ids.size(0))
             selected_masks = masks[mask_indices].unsqueeze(1)
             selected_shifts = shifts[mask_indices].unsqueeze(1)
@@ -397,7 +397,7 @@ class NavigationEnv(IsaacEnv):
         else:
             pos = torch.zeros(len(env_ids), 1, 3, device=self.device)
             pos[:, 0, 0] = (env_ids / self.num_envs - 0.5) * 32.
-            pos[:, 0, 1] = 24.
+            pos[:, 0, 1] = 25.
             pos[:, 0, 2] = 2.
         
         # Coordinate change: after reset, the drone's target direction should be changed
