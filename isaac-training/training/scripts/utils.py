@@ -79,6 +79,51 @@ def make_mlp(num_units):
         layers.append(nn.LayerNorm(n))
     return nn.Sequential(*layers)
 
+
+class CrossModalFusion(nn.Module):
+    def __init__(self, d_model=128, nhead=4, out_dim=256):
+        super().__init__()
+        self.lidar_proj   = nn.LazyLinear(d_model)
+        self.state_proj   = nn.LazyLinear(d_model)
+        self.dyn_obs_proj = nn.LazyLinear(d_model)
+        # state as query, lidar+dyn_obs as key/value
+        self.cross_attn = nn.MultiheadAttention(
+            embed_dim=d_model, num_heads=nhead,
+            dropout=0.0, batch_first=True,
+        )
+        self.norm1 = nn.LayerNorm(d_model)
+        self.norm2 = nn.LayerNorm(d_model)
+        self.ffn = nn.Sequential(
+            nn.Linear(d_model, d_model * 4), nn.LeakyReLU(),
+            nn.Linear(d_model * 4, d_model),
+        )
+        # concat(context, state_emb) → 2*d_model → out_dim
+        self.out_proj = nn.Sequential(
+            nn.Linear(d_model * 2, out_dim), nn.LeakyReLU(), nn.LayerNorm(out_dim),
+            nn.Linear(out_dim, out_dim), nn.LeakyReLU(), nn.LayerNorm(out_dim),
+        )
+
+    def forward(self, lidar_feat, state_feat, dyn_obs_feat):
+        l = self.lidar_proj(lidar_feat)         # (B, d_model)
+        s = self.state_proj(state_feat)         # (B, d_model)
+        d = self.dyn_obs_proj(dyn_obs_feat)     # (B, d_model)
+
+        q  = s.unsqueeze(1)                     # (B, 1, d_model)  ← Query: state
+        kv = torch.stack([l, d], dim=1)         # (B, 2, d_model)  ← Key/Value: env percepts
+
+        # Pre-LN cross-attention + residual
+        attn_out, _ = self.cross_attn(self.norm1(q), kv, kv, need_weights=False)
+        q = q + attn_out                        # (B, 1, d_model)
+
+        # Pre-LN FFN + residual
+        q = q + self.ffn(self.norm2(q))         # (B, 1, d_model)
+
+        context = q.squeeze(1)                  # (B, d_model)
+
+        # cat attended context with original state embedding
+        fused = torch.cat([context, s], dim=-1) # (B, 2 * d_model)
+        return self.out_proj(fused)             # (B, out_dim = 256)
+
 class IndependentNormal(torch.distributions.Independent):
     arg_constraints = {"loc": torch.distributions.constraints.real, "scale": torch.distributions.constraints.positive} 
     def __init__(self, loc, scale, validate_args=None):

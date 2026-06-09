@@ -5,8 +5,7 @@ from tensordict.tensordict import TensorDict
 from tensordict.nn import TensorDictModuleBase, TensorDictSequential, TensorDictModule
 from einops.layers.torch import Rearrange
 from torchrl.modules import ProbabilisticActor
-from torchrl.envs.transforms import CatTensors
-from utils import ValueNorm, make_mlp, IndependentNormal, Actor, GAE, make_batch, IndependentBeta, BetaActor, vec_to_world
+from utils import ValueNorm, make_mlp, IndependentNormal, Actor, GAE, make_batch, IndependentBeta, BetaActor, vec_to_world, CrossModalFusion
 
 
 
@@ -36,8 +35,11 @@ class PPO(TensorDictModuleBase):
         self.feature_extractor = TensorDictSequential(
             TensorDictModule(feature_extractor_network, [("agents", "observation", "lidar")], ["_cnn_feature"]),
             TensorDictModule(dynamic_obstacle_network, [("agents", "observation", "dynamic_obstacle")], ["_dynamic_obstacle_feature"]),
-            CatTensors(["_cnn_feature", ("agents", "observation", "state"), "_dynamic_obstacle_feature"], "_feature", del_keys=False), 
-            TensorDictModule(make_mlp([256, 256]), ["_feature"], ["_feature"]),
+            TensorDictModule(
+                CrossModalFusion(d_model=128, nhead=4, out_dim=256),
+                ["_cnn_feature", ("agents", "observation", "state"), "_dynamic_obstacle_feature"],
+                ["_feature"],
+            ),
         ).to(self.device)
 
         # Actor etwork
