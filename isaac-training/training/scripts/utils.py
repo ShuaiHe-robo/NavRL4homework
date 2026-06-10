@@ -196,7 +196,7 @@ class LidarAttentionEncoder(nn.Module):
     ) -> None:
         super().__init__()
         self.lidar_tokenizer = LidarTokenizer(embed_dim)
-        self.state_mlp = make_mlp([embed_dim, embed_dim, embed_dim])
+        self.state_mlp = make_mlp([embed_dim])
         self.pos_embed = nn.Parameter(torch.zeros(1, num_visual_tokens + 1, embed_dim))
         nn.init.trunc_normal_(self.pos_embed, std=0.02)
         encoder_layer = nn.TransformerEncoderLayer(

@@ -64,16 +64,8 @@ class PPO(TensorDictModuleBase):
         self.gae = GAE(0.99, 0.95) # generalized adavantage esitmation
         self.critic_loss_fn = nn.HuberLoss(delta=10) # huberloss (L1+L2): https://pytorch.org/docs/stable/generated/torch.nn.HuberLoss.html
 
-        # Optimizer
-        self.feature_extractor_optim = torch.optim.Adam(self.feature_extractor.parameters(), lr=cfg.feature_extractor.learning_rate)
-        self.actor_optim = torch.optim.Adam(self.actor.parameters(), lr=cfg.actor.learning_rate)
-        self.critic_optim = torch.optim.Adam(self.critic.parameters(), lr=cfg.actor.learning_rate)
-
-        # Dummy Input for nn lazymodule
+        # Dummy Input for nn lazymodule (must run before param grouping and init)
         dummy_input = observation_spec.zero()
-        # print("dummy_input: ", dummy_input)
-
-
         self.__call__(dummy_input)
 
         # Initialize network
@@ -83,6 +75,26 @@ class PPO(TensorDictModuleBase):
                 nn.init.constant_(module.bias, 0.)
         self.actor.apply(init_)
         self.critic.apply(init_)
+
+        # Apply Xavier uniform init to Transformer linear layers for stable attention
+        def init_transformer_(module):
+            if isinstance(module, nn.Linear):
+                nn.init.xavier_uniform_(module.weight)
+                if module.bias is not None:
+                    nn.init.constant_(module.bias, 0.)
+        lidar_attention_encoder.transformer.apply(init_transformer_)
+
+        # Separate optimizer: lower lr for Transformer, normal lr for CNN/MLP parts
+        transformer_params = list(lidar_attention_encoder.transformer.parameters()) + \
+                             [lidar_attention_encoder.pos_embed]
+        other_fe_params = [p for p in self.feature_extractor.parameters()
+                           if not any(p is tp for tp in transformer_params)]
+        self.feature_extractor_optim = torch.optim.Adam([
+            {"params": other_fe_params,      "lr": cfg.feature_extractor.learning_rate},
+            {"params": transformer_params,   "lr": cfg.feature_extractor.transformer_learning_rate},
+        ])
+        self.actor_optim = torch.optim.Adam(self.actor.parameters(), lr=cfg.actor.learning_rate)
+        self.critic_optim = torch.optim.Adam(self.critic.parameters(), lr=cfg.actor.learning_rate)
 
     def __call__(self, tensordict):
         self.feature_extractor(tensordict)
