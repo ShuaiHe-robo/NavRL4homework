@@ -30,17 +30,22 @@ class PPO(TensorDictModuleBase):
         ).to(self.device)
 
         # Feature extractor
-        # Data flow: lidar+state → LidarAttentionEncoder → _attn_feature(N,128) + _state_feature(N,128)
+        # Data flow: lidar+state → LidarAttentionEncoder
+        #            → _attn_feature(N,128) + _visual_feature(N,128) + _state_feature(N,64)
         #            dynamic_obstacle → MLP → _dynamic_obstacle_feature (N,64)
-        #            cat[128+128+64=320] → MLP[256,256] → _feature (N,256)
+        #            cat[128+128+64+64=384] → MLP[256,256] → _feature (N,256)
         self.feature_extractor = TensorDictSequential(
             TensorDictModule(
                 lidar_attention_encoder,
                 [("agents", "observation", "lidar"), ("agents", "observation", "state")],
-                ["_attn_feature", "_state_feature"],
+                ["_attn_feature", "_visual_feature", "_state_feature"],
             ),
             TensorDictModule(dynamic_obstacle_network, [("agents", "observation", "dynamic_obstacle")], ["_dynamic_obstacle_feature"]),
-            CatTensors(["_attn_feature", "_state_feature", "_dynamic_obstacle_feature"], "_feature", del_keys=True),
+            CatTensors(
+                ["_attn_feature", "_visual_feature", "_state_feature", "_dynamic_obstacle_feature"],
+                "_feature",
+                del_keys=True,
+            ),
             TensorDictModule(make_mlp([256, 256]), ["_feature"], ["_feature"]),
         ).to(self.device)
 

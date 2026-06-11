@@ -171,16 +171,18 @@ class LidarAttentionEncoder(nn.Module):
 
     Processing pipeline:
       1. LidarTokenizer: LiDAR (N,1,H,W) → visual tokens (N, num_visual_tokens, D)
-      2. StateMLP (3-layer): state (N, state_dim) → state_encoded (N, D)
-      3. Prepend state token: [state_encoded.unsqueeze(1) | visual_tokens] → (N, 1+num_visual_tokens, D)
-      4. Add learnable positional embeddings.
-      5. TransformerEncoder (multi-head self-attention).
-      6. Return (out[:, 0], state_encoded):
-           - out[:, 0]     (N, D): Transformer-fused state token (LiDAR-aware)
-           - state_encoded (N, D): raw MLP encoding, bypass for direct concat
+      2. StateMLP: state (N, state_dim) → state_bypass (N, state_embed_dim)
+      3. Project state_bypass to state token (N, D) for Transformer input.
+      4. Prepend state token: [state_token | visual_tokens] → (N, 1+num_visual_tokens, D)
+      5. Add learnable positional embeddings.
+      6. TransformerEncoder (multi-head self-attention).
+      7. Return (out[:, 0], out[:, 1:].mean(dim=1), state_bypass):
+           - out[:, 0]              (N, D): Transformer-fused state token (LiDAR-aware)
+           - out[:, 1:].mean(dim=1) (N, D): visual-token context for direct LiDAR signal
+           - state_bypass           (N, state_embed_dim): compressed direct state path
 
-    The two outputs are concatenated alongside dynamic obstacle features in the
-    feature extractor, giving the Actor/Critic both the attended and the direct
+    The outputs are concatenated alongside dynamic obstacle features in the
+    feature extractor, giving the Actor/Critic attended, visual, and direct
     state representations.
 
     Default num_visual_tokens=18 matches a 36×4 LiDAR after the 3-layer backbone
@@ -190,13 +192,15 @@ class LidarAttentionEncoder(nn.Module):
     def __init__(
         self,
         embed_dim: int = 128,
+        state_embed_dim: int = 64,
         num_heads: int = 4,
         num_layers: int = 1,
         num_visual_tokens: int = 18,
     ) -> None:
         super().__init__()
         self.lidar_tokenizer = LidarTokenizer(embed_dim)
-        self.state_mlp = make_mlp([embed_dim])
+        self.state_mlp = make_mlp([state_embed_dim])
+        self.state_to_token = nn.LazyLinear(embed_dim)
         self.pos_embed = nn.Parameter(torch.zeros(1, num_visual_tokens + 1, embed_dim))
         nn.init.trunc_normal_(self.pos_embed, std=0.02)
         encoder_layer = nn.TransformerEncoderLayer(
@@ -210,13 +214,14 @@ class LidarAttentionEncoder(nn.Module):
         self.transformer = nn.TransformerEncoder(encoder_layer, num_layers=num_layers)
 
     def forward(self, lidar: torch.Tensor, state: torch.Tensor):
-        visual_tokens = self.lidar_tokenizer(lidar)                      # (N, num_visual_tokens, D)
-        state_encoded = self.state_mlp(state)                            # (N, D)
-        state_token = state_encoded.unsqueeze(1)                         # (N, 1, D)
-        tokens = torch.cat([state_token, visual_tokens], dim=1)          # (N, 1+num_visual_tokens, D)
+        visual_tokens = self.lidar_tokenizer(lidar)                         # (N, num_visual_tokens, D)
+        state_bypass = self.state_mlp(state)                                # (N, state_embed_dim)
+        state_token = self.state_to_token(state_bypass).unsqueeze(1)        # (N, 1, D)
+        tokens = torch.cat([state_token, visual_tokens], dim=1)             # (N, 1+num_visual_tokens, D)
         tokens = tokens + self.pos_embed
-        out = self.transformer(tokens)                                   # (N, 1+num_visual_tokens, D)
-        return out[:, 0], state_encoded                                  # (N, D), (N, D)
+        out = self.transformer(tokens)                                      # (N, 1+num_visual_tokens, D)
+        visual_context = out[:, 1:].mean(dim=1)                             # (N, D)
+        return out[:, 0], visual_context, state_bypass                      # (N, D), (N, D), (N, state_embed_dim)
 
 
 class GAE(nn.Module):
