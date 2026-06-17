@@ -42,7 +42,7 @@ class PPO(TensorDictModuleBase):
             ),
             TensorDictModule(dynamic_obstacle_network, [("agents", "observation", "dynamic_obstacle")], ["_dynamic_obstacle_feature"]),
             CatTensors(
-                ["_attn_feature", "_visual_feature", "_state_feature", "_dynamic_obstacle_feature"],
+                ["_attn_feature",  "_state_feature", "_dynamic_obstacle_feature"],
                 "_feature",
                 del_keys=True,
             ),
